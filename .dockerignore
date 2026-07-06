@@ -6,3 +6,4 @@ dist-server
 .env.local
 *.log
 server
+backend
