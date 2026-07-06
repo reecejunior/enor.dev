@@ -16,6 +16,13 @@ services:
     environment:
       ENORAI_SESSION_SECRET: ${ENORAI_SESSION_SECRET:?set ENORAI_SESSION_SECRET in .env}
       ENORAI_REGION: af-south-1
+      # Call the real EnorAI middleware engines (Presidio PHI, cited clinical
+      # rules). Falls back to local engines if unset/unreachable.
+      ENORAI_USE_MIDDLEWARE: ${ENORAI_USE_MIDDLEWARE:-false}
+      ENORAI_MIDDLEWARE_URL: ${ENORAI_MIDDLEWARE_URL:-}
+      ENORAI_MIDDLEWARE_SERVICE_KEY: ${ENORAI_MIDDLEWARE_SERVICE_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach the middleware's published port
     volumes:
       - backend-data:/data   # SQLite persists across restarts
 
