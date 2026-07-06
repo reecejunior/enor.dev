@@ -1,0 +1,38 @@
+# Full-stack deployment: the enor.dev site (web) + the EnorAI API (backend).
+# nginx in `web` serves the prerendered site and reverse-proxies /v1 and
+# /dashboard/* to `backend`, so the browser is same-origin.
+#
+# Place a checkout of the backend repo (winston16-code/enorAi_dev_backend) at
+# ./backend before building:
+#   git clone https://github.com/winston16-code/enorAi_dev_backend.git backend
+# Provide ENORAI_SESSION_SECRET in a .env file next to this compose.
+#   docker compose up -d --build
+name: enorai-dev
+
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      ENORAI_SESSION_SECRET: ${ENORAI_SESSION_SECRET:?set ENORAI_SESSION_SECRET in .env}
+      ENORAI_REGION: af-south-1
+      # Call the real EnorAI middleware engines (Presidio PHI, cited clinical
+      # rules). Falls back to local engines if unset/unreachable.
+      ENORAI_USE_MIDDLEWARE: ${ENORAI_USE_MIDDLEWARE:-false}
+      ENORAI_MIDDLEWARE_URL: ${ENORAI_MIDDLEWARE_URL:-}
+      ENORAI_MIDDLEWARE_SERVICE_KEY: ${ENORAI_MIDDLEWARE_SERVICE_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach the middleware's published port
+    volumes:
+      - backend-data:/data   # SQLite persists across restarts
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8095:80"
+    depends_on:
+      - backend
+
+volumes:
+  backend-data:
