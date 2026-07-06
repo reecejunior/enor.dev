@@ -1,6 +1,7 @@
 import React, { useState, ReactNode, Children, isValidElement } from 'react';
 import { Copy, Check, Play, Loader2 } from 'lucide-react';
 import { useApiKey } from '../../hooks/useApiKey';
+import { runEndpoint } from '../../lib/enorApi';
 
 interface TabProps {
   label: string;
@@ -23,7 +24,7 @@ export function Tabs({ title, children, interactive, endpoint }: TabsProps) {
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState<any>(null);
-  const { hasKey } = useApiKey();
+  const { hasKey, apiKey } = useApiKey();
 
   const tabs = Children.toArray(children).filter(
     (child): child is React.ReactElement<TabProps> =>
@@ -50,54 +51,26 @@ export function Tabs({ title, children, interactive, endpoint }: TabsProps) {
     }
   };
 
-  const handleRunRequest = () => {
-    setLoading(true);
+  const handleRunRequest = async () => {
     setResponse(null);
 
-    // Simulate network latency
-    setTimeout(() => {
-      setLoading(false);
-      
-      if (!hasKey) {
-        setResponse({
-          status: 401,
-          body: {
-            error: "Unauthorized",
-            message: "You must provide a valid API key to use the interactive playground."
-          }
-        });
-        return;
-      }
+    // Real auth gate — no key means the API itself returns 401, but we can
+    // short-circuit with a clear message before making the call.
+    if (!hasKey) {
+      setResponse({
+        status: 401,
+        body: {
+          error: 'Unauthorized',
+          message: 'Paste a valid API key (top-right) to use the interactive playground.',
+        },
+      });
+      return;
+    }
 
-      // Mock responses based on endpoint
-      if (endpoint === '/v1/inbound/tokenize') {
-        setResponse({
-          status: 200,
-          body: {
-            status: "success",
-            scrubbed_text: "Patient [ID_001] presents with a fever of 39.2°C.",
-            entities_found: 1,
-            processing_time_ms: 6.2,
-            token_map_id: "tmap_a1b2c3d4-e5f6-7890"
-          }
-        });
-      } else if (endpoint === '/v1/outbound/validate') {
-        setResponse({
-          status: 200,
-          body: {
-            status: "flagged",
-            confidence_score: 0.64,
-            action: "route_to_human",
-            reason: "High entropy in dosage"
-          }
-        });
-      } else {
-        setResponse({
-          status: 200,
-          body: { status: "ok" }
-        });
-      }
-    }, 600);
+    setLoading(true);
+    const result = await runEndpoint(endpoint ?? '/v1/health', apiKey);
+    setLoading(false);
+    setResponse(result);
   };
 
   if (tabs.length === 0) return null;

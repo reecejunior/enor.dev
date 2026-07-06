@@ -45,6 +45,14 @@ export default defineConfig(({ mode }) => {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
+      // Proxy public API + dashboard calls to the EnorAI backend (server/) in
+      // dev, so the browser hits same-origin relative paths (no CORS friction).
+      proxy: {
+        '/v1': { target: env.VITE_API_TARGET || 'http://localhost:8090', changeOrigin: true },
+        '/dashboard/auth': { target: env.VITE_API_TARGET || 'http://localhost:8090', changeOrigin: true },
+        '/dashboard/keys': { target: env.VITE_API_TARGET || 'http://localhost:8090', changeOrigin: true },
+        '/dashboard/usage': { target: env.VITE_API_TARGET || 'http://localhost:8090', changeOrigin: true },
+      },
     },
   };
 });
