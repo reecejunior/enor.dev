@@ -1,0 +1,54 @@
+name: Deploy site (enor.dev)
+
+# CD for the developer site. It shares the enorai-dev compose app with the
+# gateway (which lives in backend/). On push, sync the site root (NOT backend/)
+# and rebuild the `web` service.
+# Requires repo secrets: VPS_HOST, VPS_SSH_PORT, VPS_SSH_KEY. See CD_PIPELINE.md.
+
+on:
+  push:
+    branches: [main, feature/backend-integration]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-enorai-dev-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
+      APP: /etc/dokploy/compose/enorai-dev/code
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ci
+          chmod 600 ~/.ssh/id_ci
+          ssh-keyscan -p "$VPS_PORT" "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Sync site root (preserve backend/, .env, data)
+        run: |
+          rsync -az --delete \
+            --exclude='.git' --exclude='.github' \
+            --exclude='backend' --exclude='.env' --exclude='.env.*' \
+            --exclude='node_modules' --exclude='.volumes' --exclude='backend-data' \
+            -e "ssh -p $VPS_PORT -i ~/.ssh/id_ci" \
+            ./ "root@$VPS_HOST:$APP/"
+
+      - name: Rebuild web service
+        run: |
+          ssh -p "$VPS_PORT" -i ~/.ssh/id_ci "root@$VPS_HOST" \
+            "cd $APP && docker compose up -d --build web"
+
+      - name: Smoke test (site up)
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            --retry 6 --retry-delay 8 --retry-all-errors --max-time 20 \
+            https://enorai.shopivell.com/)
+          echo "site homepage -> HTTP $code (expect 200)"
+          [ "$code" = "200" ]
