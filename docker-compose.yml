@@ -33,6 +33,13 @@ services:
       - "8095:80"
     depends_on:
       - backend
+    networks:
+      - default
+      - dokploy-network   # so the Dokploy Traefik proxy can route enorai.shopivell.com here
 
 volumes:
   backend-data:
+
+networks:
+  dokploy-network:
+    external: true
