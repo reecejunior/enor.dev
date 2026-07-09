@@ -1,0 +1,19 @@
+# EnorAI runtime dependencies (Stage 1). Pin majors, float patches.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pydantic>=2.7,<3
+pydantic-settings>=2.3,<3
+httpx>=0.27,<1
+redis>=5.0,<6
+sqlalchemy>=2.0,<3
+psycopg[binary]>=3.1,<4
+alembic>=1.13,<2
+
+# Phase 2 privacy engine
+presidio-analyzer>=2.2,<3
+presidio-anonymizer>=2.2,<3
+spacy>=3.8,<3.9
+cryptography>=42        # Fernet encryption-at-rest for the token vault
+# spaCy NER model (pinned wheel; not on PyPI)
+en_core_web_lg @ https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl
+pyyaml>=6,<7

@@ -1,0 +1,34 @@
+{
+  "confusion": {
+    "LOW": {
+      "LOW": 35,
+      "MEDIUM": 0,
+      "HIGH": 0
+    },
+    "MEDIUM": {
+      "LOW": 0,
+      "MEDIUM": 45,
+      "HIGH": 0
+    },
+    "HIGH": {
+      "LOW": 0,
+      "MEDIUM": 0,
+      "HIGH": 40
+    }
+  },
+  "overall_agreement": 1.0,
+  "high_tier_recall": 1.0,
+  "dangerous_miss_count": 0,
+  "dangerous_misses": [],
+  "trap_accuracy": 1.0,
+  "latency_ms": {
+    "p50": 0.196,
+    "p95": 0.25,
+    "n": 120
+  },
+  "gates": {
+    "high_recall_min": 0.95,
+    "dangerous_miss_max": 0,
+    "agreement_min": 0.8
+  }
+}

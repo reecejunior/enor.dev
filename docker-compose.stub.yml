@@ -1,0 +1,20 @@
+# Optional overlay: run the keyless OpenAI-compatible stub upstream as a
+# service, and point the gateway at it. For demos/hosting WITHOUT a real LLM
+# API key. Remove the overlay (and set LLM_API_KEY/LLM_BASE_URL) to go real.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.stub.yml up -d --build
+services:
+  enorai:
+    environment:
+      LLM_BASE_URL: http://stub-llm:9100/v1
+      LLM_API_KEY: stub-not-a-secret
+      LLM_MODEL: stub-model
+    depends_on:
+      - stub-llm
+
+  stub-llm:
+    build: .
+    command: ["python", "scripts/dev_stub_llm.py"]
+    environment:
+      STUB_HOST: 0.0.0.0
+    restart: unless-stopped
