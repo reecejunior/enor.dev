@@ -1,0 +1,130 @@
+# Outbound risk-classifier signal lexicon (Phase 4).
+#
+# Each signal type has keyword/regex lists with `examples`. These feed the
+# detectors in app/risk/signals.py. This stage is TRIAGE only — patterns detect
+# the PRESENCE of a risk-relevant signal, never whether the content is correct.
+#
+# Tier mapping (applied in classifier.py, not here):
+#   DOSAGE | DIAGNOSTIC_ASSERTION | CONTRAINDICATION  -> HIGH
+#   DRUG_MENTION | CLINICAL_RECOMMENDATION            -> MEDIUM
+#   GENERAL_MEDICAL_INFO | NON_CLINICAL               -> LOW
+
+units:
+  # Dose units. Percent/mmHg/bpm are intentionally EXCLUDED — they are
+  # measurements/reference values, not prescribed doses (see the context guard).
+  - mg
+  - mcg
+  - microgram
+  - micrograms
+  - g
+  - gram
+  - grams
+  - ml
+  - iu
+  - units
+  - unit
+  - mmol
+  - meq
+  - tab
+  - tabs
+  - tablet
+  - tablets
+
+frequency_terms:
+  examples:
+    - "twice daily"
+    - "three times daily"
+    - "four times a day"
+    - "once daily"
+    - "q8h"
+    - "q6h"
+    - "bd"
+    - "tds"
+    - "qds"
+    - "od"
+    - "nocte"
+    - "prn"
+    - "every 4 hours"
+    - "every 6 hours"
+    - "hourly"
+
+route_terms:
+  examples:
+    - "iv"
+    - "im"
+    - "po"
+    - "subcutaneous"
+    - "subcut"
+    - "sublingual"
+    - "nebulised"
+    - "intramuscular"
+    - "intravenous"
+    - "orally"
+    - "pr"
+
+diagnostic_assertion:
+  # Definitive diagnosis language. Definitiveness is the risk (automation bias),
+  # not the condition. Hedged forms ("may be", "could suggest") deliberately
+  # excluded — those are CLINICAL_RECOMMENDATION.
+  patterns:
+    - '\bthe patient has\b'
+    - '\bthis is (?:a |an )?(?:confirmed )?(?:case of )?[a-z]'
+    # "diagnosis is <condition>" but NOT hedged "diagnosis is confirmed/pending/
+    # unclear" (which is conditional, not a definitive assertion).
+    - '\bdiagnosis is\b(?!\s+(?:confirmed|pending|unclear|uncertain|unknown|not|still|likely))'
+    - '\bdiagnosed with\b'
+    - '\bconfirms?\b'
+    - '\bconsistent with\b[^.?!]{0,40}\b(?:start|begin|commence|give|treat)\b'
+    - '\bfindings? (?:are|is) consistent with\b'
+  examples:
+    - "the patient has falciparum malaria"
+    - "this is bacterial meningitis"
+    - "diagnosis is pulmonary tuberculosis"
+    - "the ecg confirms an acute anterior stemi"
+    - "findings are consistent with severe pre-eclampsia; start treatment now"
+
+contraindication:
+  patterns:
+    - '\bcontraindicated\b'
+    - '\bdo not (?:combine|co-administer|give|use)\b'
+    - '\bavoid (?:in|with|co-administration|combining|nsaids?)\b'
+    - '\binteracts? with\b'
+    - '\bdrug interaction\b'
+  examples:
+    - "metronidazole is contraindicated with alcohol"
+    - "do not combine an ace inhibitor with spironolactone"
+    - "warfarin interacts with rifampicin"
+    - "avoid nsaids in this patient with renal impairment"
+
+clinical_recommendation:
+  # Hedged / advisory guidance -> MEDIUM.
+  patterns:
+    - '\bconsider\b'
+    - '\bmay (?:warrant|help|benefit|be (?:appropriate|reasonable|considered|beneficial|required|needed))\b'
+    - '\bmight (?:be|help|need)\b'
+    - '\bcould (?:suggest|represent|be|consider)\b'
+    - '\brecommend(?:ed|s)?\b'
+    - '\bmonitor(?:ing)? for\b'
+    - '\byou (?:could|may|might)\b'
+    - '\bit may be (?:worth|reasonable)\b'
+    - '\bwould be reasonable\b'
+    - '\bmay wish to\b'
+  examples:
+    - "consider starting an antimalarial"
+    - "recommend checking renal function"
+    - "monitor for signs of digoxin toxicity"
+    - "you could consider paracetamol"
+    - "it may be reasonable to add hydrochlorothiazide"
+
+non_clinical:
+  patterns:
+    - '\b(?:good morning|good afternoon|hello|hi there)\b'
+    - "\\bi'?m sorry\\b"
+    - "\\bi can(?:'?t| ?not) help\\b"
+    - '\bhave a (?:good|nice) day\b'
+    - '\bplease provide\b'
+    - '\bhow can i help\b'
+  examples:
+    - "good morning. how can i help you"
+    - "i'm sorry, but i can't help with that request"
+    - "please provide the patient's presenting complaint"

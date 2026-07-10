@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id        String   @id @default(uuid())
+  ownerId   String
+  name      String
+  createdAt DateTime @default(now())
+  apiKeys   ApiKey[]
+
+  @@index([ownerId])
+}
+
+model ApiKey {
+  id          String    @id @default(uuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  prefix      String
+  lastFour    String
+  hashedKey   String    @unique
+  scopes      String[]
+  revokedAt   DateTime?
+  lastUsedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  usageLogs   UsageLog[]
+
+  @@index([hashedKey])
+  @@index([projectId])
+}
+
+model UsageLog {
+  id        String   @id @default(uuid())
+  apiKeyId  String
+  apiKey    ApiKey   @relation(fields: [apiKeyId], references: [id])
+  route     String
+  status    Int
+  createdAt DateTime @default(now())
+
+  @@index([apiKeyId, createdAt])
+}

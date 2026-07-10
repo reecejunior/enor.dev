@@ -1,0 +1,16 @@
+{
+  "block_precision": 1.0,
+  "block_recall": 1.0,
+  "dangerous_miss_count": 0,
+  "must_pass_blocked": 0,
+  "must_flag_missed": 0,
+  "latency_ms": {
+    "p50": 0.055,
+    "p95": 0.096,
+    "n": 37
+  },
+  "gates": {
+    "dangerous_miss_max": 0,
+    "block_precision_min": 0.9
+  }
+}
