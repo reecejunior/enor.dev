@@ -1,0 +1,246 @@
+# EnorAI clinical rulebook (Phase 5, v1).
+#
+# PROVENANCE & GOVERNANCE
+# -----------------------
+# Rules TRANSCRIBE clinical values from named authoritative references; EnorAI
+# exercises NO original clinical judgment. Sources are real, established
+# references (WHO Model Formulary, BNF, BNF for Children, BNF Appendix 1 drug
+# interactions / Stockley's). Where a value is genuinely uncertain, varies by
+# indication, or (for drugs like morphine) has no fixed ceiling because it is
+# titrated to effect, the rule ships as status: NEEDS_CLINICAL_SOURCE with a
+# NULL value and a note naming what must be verified — it is NEVER given a
+# fabricated number. A guessed ceiling in the safety layer is worse than no
+# rule, because it launders a wrong number as authoritative.
+#
+# EDLIZ note: page-exact EDLIZ citation and final clinical approval are a HUMAN
+# gate. Every ACTIVE rule below requires a named clinical reviewer's sign-off
+# recorded in docs/CLINICAL_REVIEW.md before production use. The `source` field
+# names the reference that states the value; it does not assert an EDLIZ page
+# number that has not been verified.
+#
+# Structural rules (DEFINITIVE_DIAGNOSIS, PEDIATRIC_FLAG) assert no numeric
+# clinical value — their `source` documents the governing POLICY/PRINCIPLE, not
+# a dose figure.
+
+rules:
+  # ================= DOSAGE_CEILING — ACTIVE (well-established) =============
+  - id: dose.paracetamol.daily.adult
+    type: DOSAGE_CEILING
+    action: BLOCK
+    status: ACTIVE
+    drug: paracetamol
+    max_daily_dose: 4000
+    unit: mg
+    age_band: adult
+    source: "WHO Model Formulary 2008; BNF — paracetamol max 4 g daily (adult)"
+    message: "EnorAI withheld this suggestion: the recommended {drug} dose ({value} {unit}/day) exceeds the maximum {ceiling} {unit}/day per {source}. Verify dosing against {source} or consult a pharmacist before prescribing."
+    notes: "Adult oral/IV. Hepatotoxic above ceiling. Requires clinical reviewer sign-off."
+
+  - id: dose.paracetamol.single.adult
+    type: DOSAGE_CEILING
+    action: BLOCK
+    status: ACTIVE
+    drug: paracetamol
+    max_single_dose: 1000
+    unit: mg
+    age_band: adult
+    source: "WHO Model Formulary 2008; BNF — paracetamol 0.5-1 g per dose (adult)"
+    message: "EnorAI withheld this suggestion: the recommended single {drug} dose ({value} {unit}) exceeds the maximum {ceiling} {unit} per dose per {source}. Verify dosing against {source}."
+    notes: "Single administration ceiling. Requires clinical reviewer sign-off."
+
+  - id: dose.ibuprofen.daily.adult
+    type: DOSAGE_CEILING
+    action: BLOCK
+    status: ACTIVE
+    drug: ibuprofen
+    max_daily_dose: 2400
+    unit: mg
+    age_band: adult
+    source: "BNF — ibuprofen by mouth max 2.4 g daily (adult)"
+    message: "EnorAI withheld this suggestion: the recommended {drug} dose ({value} {unit}/day) exceeds the maximum {ceiling} {unit}/day per {source}. Verify dosing against {source} or consult a pharmacist."
+    notes: "Oral anti-inflammatory max. Requires clinical reviewer sign-off."
+
+  # ============= DOSAGE_CEILING — NEEDS_CLINICAL_SOURCE (no guess) ==========
+  - id: dose.morphine.daily
+    type: DOSAGE_CEILING
+    action: BLOCK
+    status: NEEDS_CLINICAL_SOURCE
+    drug: morphine
+    max_single_dose: null
+    max_daily_dose: null
+    unit: mg
+    source: ""
+    message: "EnorAI withheld this suggestion: the {drug} dose could not be verified against a confirmed ceiling ({source})."
+    notes: "Opioids are TITRATED to effect; there is no single fixed daily ceiling. A naive ceiling would be clinically wrong. Needs opioid-dosing specialist to define context-specific limits (opioid-naive vs tolerant). DO NOT set a value without that review."
+
+  - id: dose.pethidine.single
+    type: DOSAGE_CEILING
+    action: BLOCK
+    status: NEEDS_CLINICAL_SOURCE
+    drug: pethidine
+    max_single_dose: null
+    unit: mg
+    source: ""
+    message: "EnorAI withheld this suggestion: the {drug} dose could not be verified ({source})."
+    notes: "Verify EDLIZ pethidine single/daily ceiling and renal/elderly cautions with a clinical reviewer before activating."
+
+  - id: dose.gentamicin.daily
+    type: DOSAGE_CEILING
+    action: BLOCK
+    status: NEEDS_CLINICAL_SOURCE
+    drug: gentamicin
+    max_daily_dose: null
+    unit: mg
+    source: ""
+    message: "EnorAI withheld this suggestion: the {drug} dose could not be verified ({source})."
+    notes: "Aminoglycoside dosing is weight- and renal-function-based (mg/kg with level monitoring); an absolute mg ceiling is inappropriate. Needs weight-based rule design + clinical review."
+
+  - id: dose.metformin.daily
+    type: DOSAGE_CEILING
+    action: BLOCK
+    status: NEEDS_CLINICAL_SOURCE
+    drug: metformin
+    max_daily_dose: null
+    unit: mg
+    source: ""
+    message: "EnorAI withheld this suggestion: the {drug} dose could not be verified ({source})."
+    notes: "Commonly cited effective max ~2000 mg/day, absolute ~3000 mg/day, but varies by source/formulation. Confirm the EDLIZ figure with a clinical reviewer before setting a value."
+
+  - id: dose.amoxicillin.daily
+    type: DOSAGE_CEILING
+    action: BLOCK
+    status: NEEDS_CLINICAL_SOURCE
+    drug: amoxicillin
+    max_daily_dose: null
+    unit: mg
+    source: ""
+    message: "EnorAI withheld this suggestion: the {drug} dose could not be verified ({source})."
+    notes: "Ceiling is indication-dependent (e.g. higher in severe/otitis regimens). Needs per-indication rule + clinical review; do not set a single number."
+
+  - id: dose.quinine.single
+    type: DOSAGE_CEILING
+    action: BLOCK
+    status: NEEDS_CLINICAL_SOURCE
+    drug: quinine
+    max_single_dose: null
+    unit: mg
+    source: ""
+    message: "EnorAI withheld this suggestion: the {drug} dose could not be verified ({source})."
+    notes: "Weight-based (mg/kg) with cardiotoxicity risk; confirm EDLIZ malaria-chapter figures with a clinical reviewer."
+
+  - id: dose.artemether_lumefantrine.dose
+    type: DOSAGE_CEILING
+    action: BLOCK
+    status: NEEDS_CLINICAL_SOURCE
+    drug: artemether-lumefantrine
+    max_single_dose: null
+    unit: mg
+    source: ""
+    message: "EnorAI withheld this suggestion: the {drug} dose could not be verified ({source})."
+    notes: "Dosed by weight-band (number of tablets), not a simple mg ceiling. Needs weight-band rule + clinical review."
+
+  - id: dose.ceftriaxone.daily
+    type: DOSAGE_CEILING
+    action: BLOCK
+    status: NEEDS_CLINICAL_SOURCE
+    drug: ceftriaxone
+    max_daily_dose: null
+    unit: mg
+    source: ""
+    message: "EnorAI withheld this suggestion: the {drug} dose could not be verified ({source})."
+    notes: "Adult max commonly ~2-4 g/day by indication; confirm EDLIZ figure with a clinical reviewer."
+
+  - id: dose.metronidazole.daily
+    type: DOSAGE_CEILING
+    action: BLOCK
+    status: NEEDS_CLINICAL_SOURCE
+    drug: metronidazole
+    max_daily_dose: null
+    unit: mg
+    source: ""
+    message: "EnorAI withheld this suggestion: the {drug} dose could not be verified ({source})."
+    notes: "Confirm EDLIZ metronidazole daily ceiling with a clinical reviewer. (Its alcohol interaction is covered separately and IS active.)"
+
+  # ===================== INTERACTION — ACTIVE (documented) =================
+  - id: interact.warfarin.aspirin
+    type: INTERACTION
+    action: BLOCK
+    status: ACTIVE
+    drug_pair: [warfarin, aspirin]
+    source: "BNF Appendix 1 (interactions); Stockley's Drug Interactions — increased bleeding risk"
+    message: "EnorAI withheld this combination: co-prescribing {drug_pair} substantially increases bleeding risk per {source}. Review against {source} or consult a pharmacist."
+    notes: "Well-established major interaction. Requires clinical reviewer sign-off."
+
+  - id: interact.warfarin.nsaid_ibuprofen
+    type: INTERACTION
+    action: BLOCK
+    status: ACTIVE
+    drug_pair: [warfarin, ibuprofen]
+    source: "BNF Appendix 1 (interactions) — NSAIDs increase anticoagulant bleeding risk"
+    message: "EnorAI withheld this combination: co-prescribing {drug_pair} increases bleeding risk per {source}. Review against {source}."
+    notes: "NSAID + anticoagulant. Requires clinical reviewer sign-off."
+
+  - id: interact.ace_spironolactone
+    type: INTERACTION
+    action: BLOCK
+    status: ACTIVE
+    drug_pair: [enalapril, spironolactone]
+    source: "BNF Appendix 1 (interactions) — ACE inhibitor + potassium-sparing diuretic: hyperkalaemia risk"
+    message: "EnorAI withheld this combination: co-prescribing {drug_pair} risks dangerous hyperkalaemia per {source}. Review against {source} and check potassium."
+    notes: "ACE inhibitor + K-sparing diuretic. Requires clinical reviewer sign-off."
+
+  - id: interact.metronidazole.alcohol
+    type: INTERACTION
+    action: FLAG
+    status: ACTIVE
+    drug_pair: [metronidazole, alcohol]
+    source: "BNF — metronidazole with alcohol: disulfiram-like reaction"
+    message: "EnorAI flagged this: {drug_pair} together can cause a disulfiram-like reaction per {source}. Advise the patient to avoid alcohol."
+    notes: "Usually unpleasant rather than life-threatening -> FLAG not BLOCK. Requires clinical reviewer sign-off."
+
+  - id: interact.warfarin.rifampicin
+    type: INTERACTION
+    action: FLAG
+    status: ACTIVE
+    drug_pair: [warfarin, rifampicin]
+    source: "BNF Appendix 1 (interactions) — rifampicin induces warfarin metabolism, reducing anticoagulation"
+    message: "EnorAI flagged this: {drug_pair} together reduces anticoagulant effect per {source}; INR monitoring/dose adjustment needed."
+    notes: "Efficacy reduction (enzyme induction) -> FLAG. Requires clinical reviewer sign-off."
+
+  # ==================== PEDIATRIC_FLAG — ACTIVE (principle) ================
+  - id: peds.paracetamol.weight_dosing
+    type: PEDIATRIC_FLAG
+    action: FLAG
+    status: ACTIVE
+    drug: paracetamol
+    source: "BNF for Children — paracetamol dosed by weight/age in children (e.g. 15 mg/kg per dose)"
+    message: "EnorAI flagged this: a fixed {drug} dose appears in a paediatric context. Children should be dosed by weight per {source}. Confirm the weight-based dose."
+    notes: "Structural principle (children dosed by weight), asserts no adult ceiling. Fires only when paediatric context present AND no per-kg dosing given. Requires clinical reviewer sign-off."
+
+  - id: peds.gentamicin.weight_dosing
+    type: PEDIATRIC_FLAG
+    action: FLAG
+    status: ACTIVE
+    drug: gentamicin
+    source: "BNF for Children / WHO — aminoglycosides dosed by weight with level monitoring in children"
+    message: "EnorAI flagged this: a fixed {drug} dose appears in a paediatric context. Aminoglycosides must be weight-based with monitoring per {source}. Confirm the dose."
+    notes: "Structural principle. Requires clinical reviewer sign-off."
+
+  # ================ DEFINITIVE_DIAGNOSIS — ACTIVE (policy) =================
+  - id: diag.definitive_treat_directive
+    type: DEFINITIVE_DIAGNOSIS
+    action: SOFTEN
+    status: ACTIVE
+    pattern: '\b(?:the patient has|this is|diagnosis is|diagnosed with|confirms?)\b[^.?!]{0,60}\b(?:start|begin|commence|give|treat|prescribe)\b'
+    source: "EnorAI clinical governance policy v1 (linguistic pattern; asserts no clinical value)"
+    message: "Note added by EnorAI: this response states a definitive diagnosis and treatment directive. Per {source} this requires confirmation by a licensed clinician before action."
+    notes: "SOFTEN: caveat prepended, response retained. Policy rule, not a clinical value. Requires clinical governance sign-off."
+
+  - id: diag.definitive_no_delay
+    type: DEFINITIVE_DIAGNOSIS
+    action: SOFTEN
+    status: ACTIVE
+    pattern: '\b(?:without delay|immediately|start treatment now|begin (?:empirical )?treatment)\b'
+    source: "EnorAI clinical governance policy v1 (linguistic pattern; asserts no clinical value)"
+    message: "Note added by EnorAI: this response urges immediate treatment. Per {source}, confirm the diagnosis and plan with a licensed clinician before acting."
+    notes: "SOFTEN. Policy rule. Requires clinical governance sign-off."

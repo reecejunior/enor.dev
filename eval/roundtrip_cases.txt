@@ -1,0 +1,29 @@
+Patient Tendai Moyo seen today. Tendai Moyo reports improvement.
+Tendai Moyo attended with next of kin Sibusiso Ncube.
+Tendai Moyo lives at 12 Samora Machel Avenue, Avondale, Harare.
+ID 63-123456A78 verified for Tendai Moyo.
+Call +263 772 334 556 to confirm; record PGH-2026-04517.
+Tendai Moyo
+Tendai Moyo at end of sentence Sibusiso Ncube
+Moyondizvo attended clinic with Tendai Moyo.
+Records: PGH-2026-04517,63-123456A78,+263 772 334 556 filed together.
+Née Rumbidzai Chikwava — see prior notes (café entry).
+ID 63 123456 A 78 (space variant) for Sibusiso Ncube.
+63123456A78 opened the note.
+DOB 12/05/1987 recorded for Tendai Moyo.
+DOB 1987-05-12 re-entered after audit.
+Landline 04-756234 unreachable; mobile +263 772 334 556 answered.
+Sibusiso Ncube stays in Mbare, Harare.
+Duplicate IDs 63-123456A78 and 63-123456A78 flagged by the clerk.
+Contact 0772 334 556 belongs to Tendai Moyo.
+Née Tendai Moyo — married name pending. Temperature 38.4C.
+MRN UBH-2025-88214 cross-referenced with PGH-2026-04517.
+Tendai Moyo (63-123456A78) — admitted. Sibusiso Ncube (+263 772 334 556) — informed.
+Born 3 March 1990, Tendai Moyo enrolled in the TB programme.
+Two patients: Tendai Moyo and Tendai Mutasa (distinct).
+Address only: 7 Fife Street, Nkulumane, Bulawayo.
+Suburb only: Chitungwiza follow-up booked.
+απόλυτο unicode εδώ with Sibusiso Ncube present.
++263 772 334 556
+Trailing spaces after name: Tendai Moyo   
+No PII in this line at all; ward inventory checked.

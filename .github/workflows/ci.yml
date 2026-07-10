@@ -1,0 +1,50 @@
+# EnorAI CI — pytest on every push and pull request. Boring, non-negotiable.
+# A red build blocks merging into dev (PLAN §5).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: enorai
+          POSTGRES_PASSWORD: enorai
+          POSTGRES_DB: enorai
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U enorai -d enorai"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      AUDIT_DB_URL: postgresql+psycopg://enorai:enorai@127.0.0.1:55432/enorai
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies (includes pinned spaCy model wheel)
+        run: |
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Validate eval dataset
+        run: python eval/validate_eval_set.py
+
+      - name: Run test suite
+        run: pytest -q
+
+      - name: Run privacy evaluation gates
+        run: python eval/run_eval.py

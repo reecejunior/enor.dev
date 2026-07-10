@@ -1,0 +1,60 @@
+# EnorAI local/hosted stack. Data volumes bind-mount under .volumes/ so ALL
+# container state stays inside the project root (ADR-001).
+# Run: docker compose up --build   (add -f docker-compose.stub.yml for keyless demo)
+#
+# `name:` is explicit because deployment convention places this file in a
+# directory named "code" (Dokploy: /etc/dokploy/compose/<app>/code/) — without
+# it, every app on the host would share the compose project name "code".
+name: enorai
+
+services:
+  enorai:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      # Use the project-unique CONTAINER names, not the bare service names:
+      # this service also joins dokploy-network, where many other apps alias
+      # "postgres"/"redis" — the bare names collide and hit the wrong DB.
+      REDIS_URL: redis://enorai-redis-1:6379/0
+      AUDIT_DB_URL: postgresql+psycopg://enorai:enorai@enorai-postgres-1:5432/enorai
+    restart: unless-stopped
+    networks:
+      - default
+      - dokploy-network   # so the Dokploy Traefik proxy can route enorai-api.shopivell.com here
+    depends_on:
+      postgres:
+        condition: service_healthy   # gateway connects at startup; don't race PG init
+      redis:
+        condition: service_started
+
+  redis:
+    image: redis:7-alpine
+    # No persistence, deliberately: token->identity mappings must never be
+    # written to disk (DATA §2). Do not add volumes or enable AOF/RDB here.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: enorai
+      POSTGRES_PASSWORD: enorai   # local dev only; real deployments use secrets
+      POSTGRES_DB: enorai
+    ports:
+      # Published loopback-only, on 55432 (not 5432) because dev machines may
+      # run a native PostgreSQL on 5432. Never expose this publicly.
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - ./.volumes/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U enorai -d enorai"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+networks:
+  dokploy-network:
+    external: true

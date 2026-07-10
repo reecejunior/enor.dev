@@ -1,0 +1,17 @@
+# Keep the runtime image lean and pure-Python. The built dashboard UI lives in
+# app/dashboard/frontend/dist (committed, served by FastAPI); its node_modules
+# and source tooling are not needed at runtime.
+**/node_modules
+app/dashboard/frontend/src
+app/dashboard/frontend/*.ts
+app/dashboard/frontend/*.js
+app/dashboard/frontend/*.json
+app/dashboard/frontend/index.html
+.venv
+.git
+.volumes
+logs
+data/*.db
+**/__pycache__
+*.pyc
+docs/source_material

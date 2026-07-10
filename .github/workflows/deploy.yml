@@ -1,0 +1,56 @@
+name: Deploy middleware (enorai)
+
+# Continuous deployment for the EnorAI core safety engine.
+# On push to main, sync the repo to the VPS and rebuild the `enorai` app.
+# Requires repo secrets: VPS_HOST, VPS_SSH_PORT, VPS_SSH_KEY (the ci_deploy_key
+# private key, already authorized on the VPS). See docs/CD_PIPELINE.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-enorai
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
+      TARGET: /etc/dokploy/compose/enorai/code
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ci
+          chmod 600 ~/.ssh/id_ci
+          ssh-keyscan -p "$VPS_PORT" "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Sync code (preserve .env, DB volumes)
+        run: |
+          rsync -az --delete \
+            --exclude='.git' --exclude='.github' \
+            --exclude='.env' --exclude='.env.*' \
+            --exclude='.venv' --exclude='__pycache__' --exclude='*.pyc' \
+            --exclude='.volumes' \
+            -e "ssh -p $VPS_PORT -i ~/.ssh/id_ci" \
+            ./ "root@$VPS_HOST:$TARGET/"
+
+      - name: Build & restart (real LLM — no stub overlay)
+        run: |
+          ssh -p "$VPS_PORT" -i ~/.ssh/id_ci "root@$VPS_HOST" \
+            "cd $TARGET && docker compose -f docker-compose.yml up -d --build --remove-orphans"
+
+      - name: Smoke test (engine up + auth enforced)
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            --retry 6 --retry-delay 10 --retry-all-errors --max-time 20 \
+            -X POST https://enorai-api.shopivell.com/engine/v1/chat \
+            -H "Content-Type: application/json" -d '{"message":"ci"}')
+          echo "engine /chat (no key) -> HTTP $code (expect 401)"
+          [ "$code" = "401" ]

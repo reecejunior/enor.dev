@@ -1,0 +1,206 @@
+# EDLIZ-derived drug lexicon for EnorAI outbound risk classifier.
+# Provenance & scope: see app/risk/build_lexicon.py. Format: name<TAB>class.
+abacavir	antiretroviral
+acetaminophen	analgesic_anaesthetic
+actrapid	antidiabetic
+adrenaline	other_common
+albuterol	respiratory_steroid
+allopurinol	other_common
+amikacin	antibiotic
+aminophylline	respiratory_steroid
+amitriptyline	other_common
+amlodipine	cardiovascular
+amoxicillin	antibiotic
+amoxicillin-clavulanate	antibiotic
+amphotericin b	antifungal
+ampicillin	antibiotic
+artemether	antimalarial
+artemether-lumefantrine	antimalarial
+artesunate	antimalarial
+aspirin	cardiovascular
+atazanavir	antiretroviral
+atenolol	cardiovascular
+atorvastatin	cardiovascular
+atropine	other_common
+augmentin	antibiotic
+azithromycin	antibiotic
+beclometasone	respiratory_steroid
+bedaquiline	antituberculosis
+benzylpenicillin	antibiotic
+biphasic insulin	antidiabetic
+bisacodyl	gastrointestinal
+bisoprolol	cardiovascular
+budesonide	respiratory_steroid
+bupivacaine	analgesic_anaesthetic
+captopril	cardiovascular
+carbamazepine	other_common
+carbimazole	other_common
+carvedilol	cardiovascular
+cefixime	antibiotic
+cefotaxime	antibiotic
+ceftazidime	antibiotic
+ceftriaxone	antibiotic
+cefuroxime	antibiotic
+cephalexin	antibiotic
+cetirizine	other_common
+chloramphenicol	antibiotic
+chloroquine	antimalarial
+chlorpheniramine	other_common
+chlorpromazine	other_common
+cimetidine	gastrointestinal
+ciprofloxacin	antibiotic
+clarithromycin	antibiotic
+clindamycin	antibiotic
+clotrimazole	antifungal
+cloxacillin	antibiotic
+co-amoxiclav	antibiotic
+co-trimoxazole	antibiotic
+coartem	antimalarial
+codeine	analgesic_anaesthetic
+combined oral contraceptive	obstetric_reproductive
+cotrimoxazole	antibiotic
+cotrimoxazole preventive therapy	antiretroviral
+dexamethasone	respiratory_steroid
+diazepam	other_common
+diclofenac	analgesic_anaesthetic
+digoxin	cardiovascular
+dihydroartemisinin-piperaquine	antimalarial
+dolutegravir	antiretroviral
+doxycycline	antibiotic
+efavirenz	antiretroviral
+emtricitabine	antiretroviral
+enalapril	cardiovascular
+enoxaparin	cardiovascular
+epinephrine	other_common
+ergometrine	obstetric_reproductive
+erythromycin	antibiotic
+ethambutol	antituberculosis
+fansidar	antimalarial
+fentanyl	analgesic_anaesthetic
+ferrous sulfate	obstetric_reproductive
+flagyl	antibiotic
+flucloxacillin	antibiotic
+fluconazole	antifungal
+fluoxetine	other_common
+folic acid	obstetric_reproductive
+frusemide	cardiovascular
+furosemide	cardiovascular
+gentamicin	antibiotic
+glibenclamide	antidiabetic
+gliclazide	antidiabetic
+glimepiride	antidiabetic
+glucagon	antidiabetic
+glyceryl trinitrate	cardiovascular
+griseofulvin	antifungal
+haloperidol	other_common
+heparin	cardiovascular
+hydralazine	obstetric_reproductive
+hydrochlorothiazide	cardiovascular
+hydrocortisone	respiratory_steroid
+hyoscine	gastrointestinal
+ibuprofen	analgesic_anaesthetic
+imipenem	antibiotic
+indomethacin	analgesic_anaesthetic
+insulin	antidiabetic
+ipratropium	respiratory_steroid
+isoniazid	antituberculosis
+isophane insulin	antidiabetic
+isosorbide dinitrate	cardiovascular
+itraconazole	antifungal
+ketamine	analgesic_anaesthetic
+ketoconazole	antifungal
+lactulose	gastrointestinal
+lamivudine	antiretroviral
+levofloxacin	antituberculosis
+levothyroxine	other_common
+lidocaine	analgesic_anaesthetic
+lignocaine	analgesic_anaesthetic
+lisinopril	cardiovascular
+loperamide	gastrointestinal
+lopinavir	antiretroviral
+lopinavir-ritonavir	antiretroviral
+loratadine	other_common
+losartan	cardiovascular
+lumefantrine	antimalarial
+magnesium sulfate	obstetric_reproductive
+magnesium sulphate	obstetric_reproductive
+magnesium trisilicate	gastrointestinal
+medroxyprogesterone	obstetric_reproductive
+mefloquine	antimalarial
+meropenem	antibiotic
+metformin	antidiabetic
+methyldopa	obstetric_reproductive
+metoclopramide	gastrointestinal
+metronidazole	antibiotic
+miconazole	antifungal
+midazolam	analgesic_anaesthetic
+misoprostol	obstetric_reproductive
+mixtard	antidiabetic
+montelukast	respiratory_steroid
+morphine	analgesic_anaesthetic
+nalidixic acid	antibiotic
+naloxone	analgesic_anaesthetic
+nevirapine	antiretroviral
+nifedipine	obstetric_reproductive
+nitrofurantoin	antibiotic
+norfloxacin	antibiotic
+nystatin	antifungal
+omeprazole	gastrointestinal
+ondansetron	gastrointestinal
+oral rehydration salts	gastrointestinal
+ors	gastrointestinal
+oxytocin	obstetric_reproductive
+pantoprazole	gastrointestinal
+paracetamol	analgesic_anaesthetic
+penicillin	antibiotic
+pethidine	analgesic_anaesthetic
+phenobarbital	other_common
+phenobarbitone	other_common
+phenoxymethylpenicillin	antibiotic
+phenytoin	other_common
+phytomenadione	other_common
+piperacillin-tazobactam	antibiotic
+prednisolone	respiratory_steroid
+prednisone	respiratory_steroid
+primaquine	antimalarial
+proguanil	antimalarial
+promethazine	gastrointestinal
+propranolol	cardiovascular
+protaphane	antidiabetic
+pyrazinamide	antituberculosis
+pyridoxine	antituberculosis
+quinine	antimalarial
+quinine sulfate	antimalarial
+raltegravir	antiretroviral
+ranitidine	gastrointestinal
+rhz	antituberculosis
+rhze	antituberculosis
+rifampicin	antituberculosis
+rifampicin-isoniazid	antituberculosis
+ritonavir	antiretroviral
+salbutamol	respiratory_steroid
+simvastatin	cardiovascular
+sodium valproate	other_common
+soluble insulin	antidiabetic
+spironolactone	cardiovascular
+stavudine	antiretroviral
+streptomycin	antituberculosis
+sulfadoxine-pyrimethamine	antimalarial
+tenofovir	antiretroviral
+tenofovir-lamivudine-dolutegravir	antiretroviral
+tetanus toxoid	obstetric_reproductive
+tetracycline	antibiotic
+theophylline	respiratory_steroid
+thiamine	other_common
+tinidazole	antibiotic
+tld	antiretroviral
+tramadol	analgesic_anaesthetic
+trimethoprim	antibiotic
+trimethoprim-sulfamethoxazole	antibiotic
+vancomycin	antibiotic
+vitamin a	other_common
+vitamin b complex	other_common
+vitamin c	other_common
+vitamin k	other_common
+warfarin	cardiovascular
+zidovudine	antiretroviral

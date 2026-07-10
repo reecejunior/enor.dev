@@ -1,0 +1,58 @@
+{
+  "per_type": {
+    "ADDRESS": {
+      "gold": 41,
+      "recalled": 41,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "DOB": {
+      "gold": 48,
+      "recalled": 48,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "MRN": {
+      "gold": 71,
+      "recalled": 71,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "NATIONAL_ID": {
+      "gold": 44,
+      "recalled": 44,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "PERSON": {
+      "gold": 139,
+      "recalled": 139,
+      "precision": 0.858,
+      "recall": 1.0
+    },
+    "PHONE": {
+      "gold": 51,
+      "recalled": 51,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "overall": {
+    "precision": 0.9448,
+    "recall": 1.0,
+    "gold_spans": 394
+  },
+  "zero_pii_false_positives": 0,
+  "latency_ms": {
+    "p50": 20.4,
+    "p95": 34.1,
+    "n": 150
+  },
+  "gates": {
+    "overall_recall": 0.95,
+    "per_type_recall": 0.9,
+    "zero_pii_fp_max": 5
+  },
+  "passed": true,
+  "failures": []
+}

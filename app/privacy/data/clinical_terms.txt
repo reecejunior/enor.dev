@@ -1,0 +1,27 @@
+Artesunate
+Beitbridge
+Hwange
+Kariba
+Losartan
+M. tuberculosis
+P. falciparum
+Pethidine
+S. pneumoniae
+Victoria Falls
+amlodipine
+amoxicillin
+artemether-lumefantrine
+ceftriaxone
+dolutegravir
+enalapril
+ethambutol
+gliclazide
+hydrochlorothiazide
+isoniazid
+lamivudine
+metformin
+paracetamol
+pyrazinamide
+quinine
+rifampicin
+tenofovir
