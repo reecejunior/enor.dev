@@ -20,3 +20,9 @@ data/audit.db*
 .idea/
 desktop.ini
 Thumbs.db
+node_modules
+dist
+dist-server
+.env
+.env.*
+!.env.example
