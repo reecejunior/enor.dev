@@ -54,7 +54,7 @@ export function Tabs({ title, children, interactive, endpoint }: TabsProps) {
   const handleRunRequest = async () => {
     setResponse(null);
 
-    // Real auth gate — no key means the API itself returns 401, but we can
+    // Real auth gate: no key means the API itself returns 401, but we can
     // short-circuit with a clear message before making the call.
     if (!hasKey) {
       setResponse({

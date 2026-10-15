@@ -16,7 +16,7 @@ const EXAMPLES: Record<string, { method: 'GET' | 'POST'; payload?: unknown }> = 
   '/v1/inbound/tokenize': {
     method: 'POST',
     payload: {
-      input_text: 'Patient Forgive presents with a fever of 39.2C.',
+      input_text: 'Patient Tendai Moyo, ID 63-123456A73, phone 0772 123 456, presents with a fever of 39.2C.',
       fhir_context: 'Patient/p-28491',
     },
   },

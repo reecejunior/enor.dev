@@ -1,4 +1,4 @@
-import { Clock, Brain } from 'lucide-react';
+import { Clock, ShieldCheck } from 'lucide-react';
 
 <div className="doc-content-grid">
   <div className="doc-prose">
@@ -8,7 +8,7 @@ import { Clock, Brain } from 'lucide-react';
         Outbound Validation
       </h1>
       <p className="text-lg text-doc-text-secondary leading-relaxed">
-        Validate LLM outputs for clinical accuracy and intercept hallucinations before they reach patients.
+        Check LLM outputs against cited clinical safety rules and stop unsafe answers before they reach patients.
       </p>
     </div>
 
@@ -18,8 +18,8 @@ import { Clock, Brain } from 'lucide-react';
         &lt;50ms latency
       </div>
       <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 text-sm font-medium border border-purple-500/15">
-        <Brain className="w-3.5 h-3.5" />
-        Edge-ML powered
+        <ShieldCheck className="w-3.5 h-3.5" />
+        Deterministic, cited rules
       </div>
     </div>
 
@@ -27,9 +27,12 @@ import { Clock, Brain } from 'lucide-react';
 
     ## Description
 
-    This endpoint runs edge-ML entropy scoring on LLM-generated clinical text. It uses TensorFlow Lite classifiers and RAG-based validation to score clinical accuracy.
+    This endpoint checks LLM-generated clinical text in two deterministic stages. The same input always gives the same result, and every flag names its cause.
 
-    If the confidence score drops below **0.8**, the API returns a `flagged` status with a `route_to_human` action, automatically triggering a clinician fallback.
+    1. **Risk classifier:** pattern detectors tag doses, diagnostic statements, contraindications, drug names and clinical recommendations, and assign a risk tier (low, medium or high).
+    2. **Clinical rules engine:** the drugs and doses found are checked against a versioned rulebook of cited safety rules (dose limits, drug interactions, high-risk medicines). Each rule returns pass, flag or block.
+
+    The verdict and tier map to a fixed `confidence_score`: 0.94 (low risk), 0.82 (medium), 0.64 (high risk or flagged rule), 0.40 (blocked rule). If the score is below **0.8**, the API returns a `flagged` status with a `route_to_human` action. Your application decides how to route the case to a clinician.
 
     <Callout type="danger" title="Critical Safety Note">
       When `action` is `route_to_human`, your application **must not** display the LLM output to the patient. Route to a qualified clinician for manual review.
@@ -50,9 +53,9 @@ import { Clock, Brain } from 'lucide-react';
 
     <ParamTable title="Response fields" params={[
       { name: 'status', type: 'string', required: true, description: 'Either "passed" or "flagged". Flagged responses should not be shown to patients.' },
-      { name: 'confidence_score', type: 'number', required: true, description: 'A value between 0 and 1. Scores below threshold trigger flagging.' },
+      { name: 'confidence_score', type: 'number', required: true, description: 'Fixed score from the verdict and risk tier: 0.94, 0.82, 0.64 or 0.40. Scores below the threshold are flagged.' },
       { name: 'action', type: 'string', required: true, description: 'Recommended action: "none" for passed, "route_to_human" for flagged.' },
-      { name: 'reason', type: 'string', required: true, description: 'Human-readable explanation of flagging reason.' },
+      { name: 'reason', type: 'string', required: true, description: 'Why it was flagged: the fired rule ID (for example dose.paracetamol.daily.adult) or the risk signal (for example DOSAGE). "none" when passed.' },
     ]} />
   </div>
 
@@ -95,7 +98,7 @@ if result.status == "flagged":
   "status": "flagged",
   "confidence_score": 0.64,
   "action": "route_to_human",
-  "reason": "High entropy in dosage"
+  "reason": "DOSAGE"
 }
 ```
         </Tab>

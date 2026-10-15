@@ -25,10 +25,10 @@ import { Clock } from 'lucide-react';
 
     This endpoint uses a two-stage pipeline to detect and replace PHI entities:
 
-    1. **Local Regex Patterns** — High-speed pattern matching for SSNs, MRNs, phone numbers, and dates of birth.
-    2. **spaCy NER Model** — A fine-tuned Named Entity Recognition model trained on clinical corpora to identify patient names, physician names, and locations.
+    1. **Local Regex Patterns:** high-speed pattern matching for Zimbabwe national IDs, MRNs, phone numbers, addresses, dates of birth, email addresses and card numbers.
+    2. **spaCy NER Model:** spaCy's general English Named Entity Recognition model (en_core_web_lg), run through Microsoft Presidio, to identify patient and physician names.
 
-    Detected entities are replaced with deterministic tokens (e.g., "Patient Forgive" → `[ID_001]`). Tokens are reversible only by the originating EnorAI instance.
+    Detected entities are replaced with deterministic tokens (e.g., "Tendai Moyo" becomes `<PERSON_1>`). Tokens are reversible only by the originating EnorAI instance.
 
     <Callout type="warning" title="Important">
       Tokenization runs locally. No raw PHI is transmitted to EnorAI cloud services.
@@ -40,7 +40,7 @@ import { Clock } from 'lucide-react';
 
     <ParamTable title="Parameters" params={[
       { name: 'input_text', type: 'string', required: true, description: 'The raw clinical text containing PHI to be scrubbed and tokenized.' },
-      { name: 'fhir_context', type: 'string', required: false, description: 'Optional EHR system reference for FHIR R4 compliance audit linking.' },
+      { name: 'fhir_context', type: 'string', required: false, description: 'Optional EHR reference (e.g. a FHIR R4 Patient ID). Accepted for future audit linking; not used yet.' },
     ]} />
 
     ---
@@ -48,9 +48,11 @@ import { Clock } from 'lucide-react';
     ## Response
 
     <ParamTable title="Response fields" params={[
-      { name: 'tokenized_text', type: 'string', required: true, description: 'Input text with PHI replaced by deterministic tokens.' },
+      { name: 'status', type: 'string', required: true, description: '"success" when the text was scrubbed.' },
+      { name: 'scrubbed_text', type: 'string', required: true, description: 'Input text with PHI replaced by reversible tokens such as <PERSON_1>.' },
       { name: 'entities_found', type: 'integer', required: true, description: 'Number of PHI entities detected and tokenized.' },
       { name: 'processing_time_ms', type: 'number', required: true, description: 'Processing time in milliseconds.' },
+      { name: 'token_map_id', type: 'string', required: true, description: 'ID of the stored token map (kept 24 hours) used by /v1/inbound/detokenize.' },
       { name: 'token_map_id', type: 'string', required: true, description: 'UUID reference to stored token map for de-tokenization.' },
     ]} />
   </div>
@@ -65,7 +67,7 @@ curl -X POST \
   -H "Authorization: Bearer $ENORAI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "input_text": "Patient Forgive presents with a fever of 39.2°C.",
+    "input_text": "Patient Tendai Moyo, ID 63-123456A73, phone 0772 123 456, presents with a persistent fever of 39.2°C.",
     "fhir_context": "Patient/p-28491"
   }'
 ```
@@ -77,10 +79,10 @@ from enorai import EnorAI
 client = EnorAI(api_key="ENORAI_API_KEY")
 
 result = client.inbound.tokenize(
-  input_text="Patient Forgive presents with a fever.",
+  input_text="Patient Tendai Moyo, ID 63-123456A73, presents with a fever.",
   fhir_context="Patient/p-28491"
 )
-print(result.tokenized_text)
+print(result.scrubbed_text)
 ```
         </Tab>
       </Tabs>
@@ -90,8 +92,8 @@ print(result.tokenized_text)
 ```json
 {
   "status": "success",
-  "scrubbed_text": "Patient [ID_001] presents with a fever of 39.2°C.",
-  "entities_found": 1,
+  "scrubbed_text": "Patient <PERSON_1>, ID <NATIONAL_ID_1>, phone <PHONE_1>, presents with a persistent fever of 39.2°C.",
+  "entities_found": 3,
   "processing_time_ms": 6.2,
   "token_map_id": "tmap_a1b2c3d4-e5f6-7890"
 }

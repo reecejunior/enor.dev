@@ -15,7 +15,7 @@ export default function PrivacyPolicy() {
             EnorAI is a middleware designed specifically for healthcare AI. We process Protected Health Information (PHI) exclusively for the purpose of scrubbing, tokenizing, and validating clinical text. 
           </p>
           <ul className="list-disc pl-6 space-y-2 mt-4">
-            <li><strong>Transient Processing:</strong> Payload data (such as clinical notes sent to our API) is processed in-memory. We do not persist raw PHI to disk unless explicitly configured via a Business Associate Agreement (BAA) for federated learning.</li>
+            <li><strong>Transient Processing:</strong> Payload data (such as clinical notes sent to our API) is processed in-memory. We do not persist raw PHI to disk unless explicitly configured via a Business Associate Agreement (BAA).</li>
             <li><strong>Telemetry Data:</strong> We collect non-identifiable telemetry data (latency, error rates, token counts) to maintain and improve the reliability of our Services.</li>
             <li><strong>Account Information:</strong> We collect your name, email, billing address, and payment information when you register for an API key.</li>
           </ul>

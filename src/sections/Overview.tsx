@@ -40,10 +40,10 @@ export default function Overview() {
             </div>
             <div className="ml-4">
               <h3 className="text-lg font-semibold text-doc-text mb-2">
-                Step 1 — Inbound Tokenizer
+                Step 1: Inbound Tokenizer
               </h3>
               <p className="text-doc-text-secondary leading-relaxed mb-3">
-                Route raw patient inputs through the <code className="px-1.5 py-0.5 rounded-md bg-doc-surface-2 text-doc-accent text-[13px] font-mono">POST /v1/inbound/tokenize</code> endpoint. EnorAI uses a combination of local regex patterns and spaCy Named Entity Recognition (NER) to identify and replace Protected Health Information (PHI) — including patient names, SSNs, and Medical Record Numbers (MRNs) — with deterministic, reversible tokens.
+                Route raw patient inputs through the <code className="px-1.5 py-0.5 rounded-md bg-doc-surface-2 text-doc-accent text-[13px] font-mono">POST /v1/inbound/tokenize</code> endpoint. EnorAI uses Microsoft Presidio with spaCy Named Entity Recognition (NER) and custom Zimbabwe recognizers to identify and replace Protected Health Information (PHI), including patient names, national IDs, phone numbers, addresses and Medical Record Numbers (MRNs), with reversible tokens.
               </p>
               <p className="text-doc-text-secondary leading-relaxed">
                 This processing happens locally in <strong className="text-doc-text font-medium">&lt;10ms</strong>, ensuring that no unprotected PHI ever reaches a cloud LLM provider. The tokenized output can be safely forwarded to any model.
@@ -58,13 +58,13 @@ export default function Overview() {
             </div>
             <div className="ml-4">
               <h3 className="text-lg font-semibold text-doc-text mb-2">
-                Step 2 — Outbound Validator
+                Step 2: Outbound Validator
               </h3>
               <p className="text-doc-text-secondary leading-relaxed mb-3">
-                Route the LLM's response through <code className="px-1.5 py-0.5 rounded-md bg-doc-surface-2 text-doc-accent text-[13px] font-mono">POST /v1/outbound/validate</code>. EnorAI's Edge-ML engine runs TensorFlow Lite classifiers and RAG-based validation to score the clinical accuracy of the output.
+                Route the LLM's response through <code className="px-1.5 py-0.5 rounded-md bg-doc-surface-2 text-doc-accent text-[13px] font-mono">POST /v1/outbound/validate</code>. EnorAI's risk classifier and clinical rules engine check the output against cited safety rules for doses, drug interactions and high-risk medicines.
               </p>
               <p className="text-doc-text-secondary leading-relaxed">
-                If the confidence score drops below <strong className="text-doc-text font-medium">0.8</strong>, the API returns a <code className="px-1.5 py-0.5 rounded-md bg-doc-surface-2 text-doc-accent text-[13px] font-mono">flagged</code> status, automatically triggering a human-in-the-loop clinician fallback. This intercepts hallucinations in <strong className="text-doc-text font-medium">&lt;50ms</strong>.
+                If the confidence score drops below <strong className="text-doc-text font-medium">0.8</strong>, the API returns a <code className="px-1.5 py-0.5 rounded-md bg-doc-surface-2 text-doc-accent text-[13px] font-mono">flagged</code> status with a <code className="px-1.5 py-0.5 rounded-md bg-doc-surface-2 text-doc-accent text-[13px] font-mono">route_to_human</code> action so your application can send the case to a clinician. The check runs in <strong className="text-doc-text font-medium">&lt;50ms</strong>.
               </p>
             </div>
           </div>
@@ -90,21 +90,21 @@ export default function Overview() {
               {
                 icon: Shield,
                 title: 'Hallucination Shield',
-                desc: 'Edge-ML classifiers catch high-entropy clinical outputs before they reach patients.',
+                desc: 'Cited, deterministic clinical rules catch unsafe doses and drug interactions before they reach patients.',
                 color: 'text-blue-500',
                 bg: 'bg-blue-500/10',
               },
               {
                 icon: Lock,
-                title: 'HIPAA & CDPA Compliant',
-                desc: 'Built-in compliance for US HIPAA and Zimbabwe CDPA regulations out of the box.',
+                title: 'Built for HIPAA & CDPA',
+                desc: 'Designed around US HIPAA and Zimbabwe CDPA requirements: PHI never reaches the LLM provider.',
                 color: 'text-emerald-500',
                 bg: 'bg-emerald-500/10',
               },
               {
                 icon: Globe,
-                title: 'FHIR-Native',
-                desc: 'First-class HL7 FHIR R4 interoperability designed for emerging markets in Africa.',
+                title: 'Drop-in Proxy',
+                desc: 'OpenAI-compatible endpoint: change one base URL, keep your code. Built for emerging markets in Africa.',
                 color: 'text-purple-500',
                 bg: 'bg-purple-500/10',
               },

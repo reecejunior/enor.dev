@@ -6,7 +6,7 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Light palette — OpenAI-inspired clean white */
+  /* Light palette: OpenAI-inspired clean white */
   --color-doc-bg: #ffffff;
   --color-doc-surface: #f7f7f8;
   --color-doc-surface-2: #ececf1;
